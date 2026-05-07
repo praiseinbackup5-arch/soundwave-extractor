@@ -1,0 +1,43 @@
+name: Auto Update NewPipeExtractor
+
+on:
+  schedule:
+    - cron: '0 9 * * *'  # runs every day at 9am
+  workflow_dispatch:      # allows manual trigger from GitHub UI
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Get latest NewPipeExtractor version
+        id: newpipe
+        run: |
+          LATEST=$(curl -s https://api.github.com/repos/TeamNewPipe/NewPipeExtractor/releases/latest | grep '"tag_name"' | cut -d '"' -f 4)
+          echo "version=$LATEST" >> $GITHUB_OUTPUT
+          echo "Latest version: $LATEST"
+
+      - name: Get current version in pom.xml
+        id: current
+        run: |
+          CURRENT=$(grep -A1 'NewPipeExtractor' extractor/pom.xml | grep '<version>' | sed 's/.*<version>\(.*\)<\/version>.*/\1/' | tr -d '[:space:]')
+          echo "version=$CURRENT" >> $GITHUB_OUTPUT
+          echo "Current version: $CURRENT"
+
+      - name: Update pom.xml if version changed
+        if: steps.newpipe.outputs.version != steps.current.outputs.version
+        run: |
+          sed -i "s|<version>${{ steps.current.outputs.version }}</version>|<version>${{ steps.newpipe.outputs.version }}</version>|" extractor/pom.xml
+          echo "Updated from ${{ steps.current.outputs.version }} to ${{ steps.newpipe.outputs.version }}"
+
+      - name: Commit and push update
+        if: steps.newpipe.outputs.version != steps.current.outputs.version
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add extractor/pom.xml
+          git commit -m "auto update NewPipeExtractor to ${{ steps.newpipe.outputs.version }}"
+          git push
