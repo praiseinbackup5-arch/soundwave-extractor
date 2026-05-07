@@ -46,7 +46,9 @@ public class AudioController {
             return Map.of("audioUrl", audioUrl, "source", "fresh");
 
         } catch (Exception e) {
-            return Map.of("error", e.getMessage());
+            e.printStackTrace();
+            return ResponseEntity.status(500)
+                    .body(Map.of("error", e.getClass().getSimpleName() + ": " + e.getMessage()));
         }
     }
 
