@@ -43,8 +43,8 @@
 
 		<!-- NewPipeExtractor -->
 		<dependency>
-			<groupId>com.github.TeamNewPipe</groupId>
-			<artifactId>NewPipeExtractor</artifactId>
+			<groupId>com.github.teamnewpipe</groupId>
+			<artifactId>newpipeextractor</artifactId>
 			<version>v0.24.2</version>
 		</dependency>
 	</dependencies>
