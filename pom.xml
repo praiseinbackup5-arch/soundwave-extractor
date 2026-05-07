@@ -45,7 +45,7 @@
 		<dependency>
 			<groupId>com.github.teamnewpipe</groupId>
 			<artifactId>newpipeextractor</artifactId>
-			<version>v0.24.2</version>
+			<version>v0.26.1</version>
 		</dependency>
 	</dependencies>
 
